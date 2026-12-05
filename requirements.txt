@@ -1,4 +1,4 @@
+# Runtime dependencies for the pretrained model.
 # Python 3.12 is recommended and was used for artifact verification.
 ultralytics==8.4.220
-PyYAML>=6,<7
 onnxruntime>=1.32,<2

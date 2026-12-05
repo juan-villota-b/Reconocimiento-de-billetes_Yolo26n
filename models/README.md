@@ -1,28 +1,60 @@
-# Modelo incluido
+# Modelo preentrenado
 
-El detector entrenado **YOLO26n v2** y todos los artefactos entregados en la carpeta de origen están copiados aquí:
+Este directorio contiene el detector YOLO26n listo para usar. **No es necesario entrenar ni descargar el dataset.**
 
-| Archivo | Contenido |
+| Archivo | Uso |
 |---|---|
-| `billetes_yolo26n_best.pt` | Mejor checkpoint PyTorch |
-| `billetes_yolo26n.onnx` | Exportación ONNX para inferencia |
+| `billetes_yolo26n_best.pt` | Modelo principal para Ultralytics y PyTorch |
+| `billetes_yolo26n.onnx` | Alternativa portable para ONNX Runtime |
+| `model_card.md` | Clases, métricas, hashes y limitaciones |
 | `metrics.json` | Métricas originales de validación y test |
-| `train_meta.json` | Dataset, hiperparámetros, entorno y hashes |
-| `args.yaml` | Configuración histórica del entrenamiento en Kaggle |
-| `model_card.md` | Clases, métricas, verificación y limitaciones |
+| `train_meta.json` | Procedencia, hiperparámetros y hashes |
+| `args.yaml` | Configuración histórica del entrenamiento |
 
-Los pesos suman 15,3 MB y sí se versionan con Git. Sus hashes se verificaron después de copiarlos; la fuente original no se modificó.
+Los dos archivos de pesos fueron verificados después de copiarlos y funcionan con inferencia en CPU.
 
-## Uso
+## Uso rápido
 
-Las instrucciones de inferencia están en el [`README.md`](../README.md) principal. La ficha técnica está en [`model_card.md`](model_card.md).
+Desde la raíz del repositorio, con el entorno instalado:
 
-`args.yaml` contiene rutas `/kaggle/...` como evidencia del entrenamiento original. **No es una configuración portable.** Para evaluar o reentrenar, `scripts/train.py --prepare-only` genera `data/cache/billetes_det_v2.local.yaml` con las rutas del PC actual.
+```bash
+yolo predict \
+  model=models/billetes_yolo26n_best.pt \
+  source=/ruta/a/foto.jpg \
+  imgsz=640 \
+  conf=0.25 \
+  save=True
+```
 
-## Nuevas versiones
+Para usar ONNX:
 
-- Los checkpoints intermedios y resultados permanecen en `runs/`, ignorado por Git.
-- No sobrescribir los artefactos de referencia sin conservar sus hashes y métricas.
-- Publicar una nueva versión solo después de validarla y actualizar la ficha del modelo.
-- `.gitignore` permite explícitamente los artefactos de esta versión, no cualquier archivo que aparezca en `models/`.
-- Si un archivo futuro supera 100 MiB, distribuirlo mediante GitHub Releases o Git LFS en lugar de forzarlo en el historial.
+```bash
+yolo predict \
+  model=models/billetes_yolo26n.onnx \
+  source=/ruta/a/foto.jpg \
+  imgsz=640 \
+  conf=0.25 \
+  save=True
+```
+
+Las instrucciones completas para otro computador, cámara, video y Python están en el [`README.md`](../README.md) principal.
+
+## Clases
+
+```text
+0=100000
+1=5000
+2=50000
+3=10000
+4=2000
+5=20000
+6=1000
+```
+
+El orden está incorporado en ambos modelos. No se debe cargar un `data.yaml` con otro orden para interpretar los resultados.
+
+## Metadatos históricos
+
+`args.yaml`, `metrics.json` y `train_meta.json` se conservan como evidencia del modelo entregado. `args.yaml` contiene rutas `/kaggle/...` y no se usa para inferencia.
+
+Los checkpoints intermedios, resultados de entrenamiento y datasets no forman parte de este directorio. Los pesos incluidos están por debajo de 100 MiB y se versionan directamente con Git.

@@ -97,5 +97,5 @@ Después de copiarlos al repositorio:
 - Las métricas globales no demuestran rendimiento uniforme por distancia, ángulo, iluminación u oclusión; faltan esos desgloses.
 - Una detección por imagen no equivale a conteo temporal estable de varios billetes ni a manejo confiable de montones cerrados.
 - El test de v2 incluye imágenes nuevas y no es directamente comparable con el test de v1.
-- Para repetir el entrenamiento se necesita `billetes_det_v2`; las 936 imágenes Roboflow por sí solas no reproducen este modelo.
+- El dataset no es necesario para usar el modelo; `billetes_det_v2` se documenta únicamente como procedencia y contexto de las métricas.
 - `args.yaml` contiene rutas históricas `/kaggle/...` como evidencia, no rutas que deban copiarse en otro PC.
