@@ -35,8 +35,8 @@ El modelo funciona en CPU. Una GPU compatible puede reducir el tiempo de inferen
 ## Instalación en otro computador
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd tam-billetes-agente
+git clone https://github.com/juan-villota-b/Reconocimiento-de-billetes_Yolo26n.git
+cd Reconocimiento-de-billetes_Yolo26n
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
