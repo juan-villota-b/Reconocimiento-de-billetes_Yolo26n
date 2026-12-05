@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Datasets: keep documentation and configs in Git, not bulky images or archives
+data/raw/
+data/interim/
+data/processed/
+data/cache/
+*.zip
+
+# Training and experiment outputs
+runs/
+checkpoints/
+wandb/
+mlruns/
+lightning_logs/
+outputs/
+*.log
+
+# Model artifacts: only documented release files are eligible for Git
+models/*
+!models/README.md
+!models/model_card.md
+!models/best.pt
+!models/best.onnx
+
+# Temporary files
+*.tmp
+*.temp
+*~
