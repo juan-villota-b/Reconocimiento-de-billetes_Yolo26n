@@ -12,9 +12,23 @@ from pathlib import Path
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATASET_ROOT = PROJECT_ROOT / "data" / "raw" / "colombian-bills"
-SPLITS = {"train": "train", "val": "valid", "test": "test"}
+DEFAULT_DATASET_ROOT = PROJECT_ROOT / "data" / "processed" / "billetes_det_v2"
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".webp"}
+BOX_TOLERANCE = 1e-6  # Accommodate labels rounded to six decimal places at image edges.
+
+
+def resolve_dataset_layout(dataset_root: Path) -> dict[str, tuple[str, str]]:
+    """Return relative image/label directories for supported YOLO layouts."""
+    if (dataset_root / "images").exists() or (dataset_root / "labels").exists():
+        return {
+            split: (f"images/{split}", f"labels/{split}")
+            for split in ("train", "val", "test")
+        }
+    return {
+        "train": ("train/images", "train/labels"),
+        "val": ("valid/images", "valid/labels"),
+        "test": ("test/images", "test/labels"),
+    }
 
 
 def load_class_names(dataset_root: Path) -> list[str]:
@@ -52,7 +66,8 @@ def build_dataset_config(dataset_root: Path) -> dict:
         "path": str(dataset_root.resolve()),
         "names": load_class_names(dataset_root),
     }
-    config.update({key: f"{folder}/images" for key, folder in SPLITS.items()})
+    layout = resolve_dataset_layout(dataset_root)
+    config.update({split: directories[0] for split, directories in layout.items()})
     return config
 
 
@@ -81,9 +96,10 @@ def validate_dataset(dataset_root: Path) -> tuple[list[str], dict]:
         return [str(exc)], stats
 
     stats["classes"] = names
-    for split, folder in SPLITS.items():
-        images_dir = dataset_root / folder / "images"
-        labels_dir = dataset_root / folder / "labels"
+    layout = resolve_dataset_layout(dataset_root)
+    for split, (image_folder, label_folder) in layout.items():
+        images_dir = dataset_root / image_folder
+        labels_dir = dataset_root / label_folder
         if not images_dir.is_dir():
             errors.append(f"Missing image directory: {images_dir}")
             continue
@@ -173,14 +189,14 @@ def validate_dataset(dataset_root: Path) -> tuple[list[str], dict]:
                         errors.append(f"{location}: box width and height must be positive")
                         continue
                     if not (
-                        0.0 <= x_center - width / 2 <= 1.0
-                        and 0.0 <= x_center + width / 2 <= 1.0
+                        -BOX_TOLERANCE <= x_center - width / 2 <= 1.0 + BOX_TOLERANCE
+                        and -BOX_TOLERANCE <= x_center + width / 2 <= 1.0 + BOX_TOLERANCE
                     ):
                         errors.append(f"{location}: box exceeds horizontal image bounds")
                         continue
                     if not (
-                        0.0 <= y_center - height / 2 <= 1.0
-                        and 0.0 <= y_center + height / 2 <= 1.0
+                        -BOX_TOLERANCE <= y_center - height / 2 <= 1.0 + BOX_TOLERANCE
+                        and -BOX_TOLERANCE <= y_center + height / 2 <= 1.0 + BOX_TOLERANCE
                     ):
                         errors.append(f"{location}: box exceeds vertical image bounds")
                         continue
@@ -213,7 +229,7 @@ def parse_args() -> argparse.Namespace:
         "--dataset-root",
         type=Path,
         default=DEFAULT_DATASET_ROOT,
-        help="Dataset directory containing data.yaml and train/valid/test (default: %(default)s)",
+        help="Dataset directory containing data.yaml and a supported YOLO layout (default: %(default)s)",
     )
     return parser.parse_args()
 

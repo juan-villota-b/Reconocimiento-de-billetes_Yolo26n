@@ -43,8 +43,11 @@ outputs/
 models/*
 !models/README.md
 !models/model_card.md
-!models/best.pt
-!models/best.onnx
+!models/args.yaml
+!models/metrics.json
+!models/train_meta.json
+!models/billetes_yolo26n_best.pt
+!models/billetes_yolo26n.onnx
 
 # Temporary files
 *.tmp

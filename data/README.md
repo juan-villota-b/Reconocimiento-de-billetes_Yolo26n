@@ -1,105 +1,133 @@
 # Dataset
 
-## Dataset activo
+## Dataset necesario para el modelo incluido
 
-El baseline usa **billetes v8**, exportado en formato YOLOv8 desde Roboflow Universe:
+El modelo YOLO26n de este repositorio se entrenó con **`billetes_det_v2`**, no únicamente con la exportación Roboflow de 936 imágenes.
 
 | Campo | Valor |
 |---|---|
-| Workspace | `billetes-y5vbu` |
-| Proyecto | `billetes-7i64h` |
-| Versión | `8` |
-| URL de descarga | https://universe.roboflow.com/billetes-y5vbu/billetes-7i64h/dataset/8 |
-| Exportación auditada | 30 de agosto de 2025 |
-| Licencia declarada por Roboflow | **Public Domain** |
-| Imágenes | **936** |
-| Objetos anotados | **1.187** |
-| Clases | **7**: 1.000, 2.000, 5.000, 10.000, 20.000, 50.000 y 100.000 COP |
-| Preprocesamiento | Orientación automática y eliminación de orientación EXIF |
-| Aumentación de la exportación | Ninguna |
+| Nombre | `billetes_det_v2` |
+| Imágenes | **14.963** |
+| Instancias | **15.452** |
+| Clases | **7 denominaciones COP** |
+| Formato | YOLO detección; todas las etiquetas son cajas de 5 valores |
+| Licencia declarada | **CC BY 4.0** |
+| Paquete original | `billetes_det_v2.zip.bin` |
+| Dataset Kaggle | `juandavid03/billetes-det-v2-payload` |
+| URL | https://www.kaggle.com/datasets/juandavid03/billetes-det-v2-payload |
 
-La licencia y los conteos anteriores provienen de los metadatos incluidos con la exportación y de la validación local. Conservar la URL de procedencia y revisar los términos vigentes antes de redistribuir el dataset.
+El dataset combina:
 
-> El plan original también cita *Colombian Bills Detection*, otro proyecto de Roboflow con 2.878 imágenes y 6 clases. **No es el dataset usado por este baseline.** Para replicarlo, descargar exactamente la versión enlazada arriba.
+- `billetes_det_v1`: 14.261 imágenes y 6 denominaciones.
+- Roboflow `billetes-y5vbu/billetes-7i64h` v8: 936 imágenes y 7 denominaciones, de las cuales se conservaron 702.
+- Se excluyeron 234 imágenes nuevas del cuartil con mayor proporción de borde blanco.
+- Los polígonos se convirtieron a cajas envolventes y las clases nuevas se remapearon al orden de v2.
+- Las particiones de v1 se conservaron. Las imágenes nuevas se distribuyeron por minuto de captura mediante un hash determinista 70/15/15.
 
-## Descargar en otro PC
+La descripción y licencia originales están en [`dataset-metadata.json`](dataset-metadata.json); las estadísticas completas están en [`billetes_det_v2.stats.json`](billetes_det_v2.stats.json).
 
-1. Abrir la URL de la versión 8 y descargar el ZIP en formato **YOLOv8**. Roboflow puede solicitar una cuenta para la descarga; las credenciales y claves API son personales y no deben guardarse en el repositorio.
-2. Crear `data/raw/` si no existe; en Linux o macOS: `mkdir -p data/raw`.
-3. Extraer el ZIP.
-4. Colocar o renombrar la carpeta resultante como `data/raw/colombian-bills/`, dentro de la raíz del clon.
-5. Comprobar que `data.yaml` quede directamente dentro de esa carpeta, sin un nivel adicional como `colombian-bills/billetes-7i64h/data.yaml`.
-6. Ejecutar desde la raíz:
+## Obtenerlo en otro PC
+
+Las imágenes y etiquetas no se incluyen en Git. Para evaluar o reentrenar se necesita una de estas opciones:
+
+1. **Copiar la carpeta ya procesada** `data/processed/billetes_det_v2/` desde una instalación existente; o
+2. **Obtener el paquete original** desde Kaggle o desde el proyecto de Optimización.
+
+> **Acceso a Kaggle:** la URL pública sin autenticación respondió 404 durante la verificación. Puede ser un dataset privado. Iniciar sesión y solicitar acceso al propietario si es necesario. Si no tienes acceso, copia directamente `billetes_det_v2.zip.bin` o la carpeta procesada desde la instalación original. Para inferencia con los pesos incluidos no se necesita descargar el dataset.
+
+La copia local auditada del paquete tiene:
+
+```text
+Archivo:  billetes_det_v2.zip.bin
+Bytes:    1110479894
+SHA-256:  7f6b0ef95a4c89eae5d0ce338397e252800051bfd3964d23b6d0a1d5939e9be7
+```
+
+Aunque usa la extensión `.bin`, es un archivo ZIP. Su contenido está en la raíz del archivo: `data.yaml`, `images/` y `labels/`.
+
+### Preparación
+
+1. Crear `data/processed/` si no existe; en Linux o macOS: `mkdir -p data/processed`.
+2. Extraer el paquete como `data/processed/billetes_det_v2/`, o copiar allí la carpeta procesada existente.
+3. Comprobar que `data.yaml` quede directamente en `data/processed/billetes_det_v2/data.yaml`, sin otro nivel de carpetas.
+4. Ejecutar desde la raíz del repositorio:
 
    ```bash
    python scripts/validate_dataset.py
    ```
 
-La estructura requerida es:
+La estructura esperada es:
 
 ```text
-data/raw/colombian-bills/
+data/processed/billetes_det_v2/
 ├── data.yaml
-├── README.dataset.txt
-├── README.roboflow.txt
-├── train/{images,labels}/
-├── valid/{images,labels}/
-└── test/{images,labels}/
+├── stats.json
+├── manifest_v2.csv
+├── excluded_white.csv
+├── images/
+│   ├── train/
+│   ├── val/
+│   └── test/
+└── labels/
+    ├── train/
+    ├── val/
+    └── test/
 ```
 
-La notación `{images,labels}` representa las dos carpetas dentro de cada partición; no es una carpeta literal.
+## Particiones
 
-## Particiones y anotaciones
-
-| Partición | Imágenes | Objetos | Filas con caja | Filas con polígono |
+| Partición | Imágenes | Etiquetas | Instancias | Imágenes nuevas Roboflow |
 |---|---:|---:|---:|---:|
-| `train` | 643 | 809 | 253 | 556 |
-| `valid` | 153 | 200 | 66 | 134 |
-| `test` | 140 | 178 | 65 | 113 |
-| **Total** | **936** | **1.187** | **384** | **803** |
+| `train` | 10.322 | 10.322 | 10.713 | 490 |
+| `val` | 2.265 | 2.265 | 2.316 | 67 |
+| `test` | 2.376 | 2.376 | 2.423 | 145 |
+| **Total** | **14.963** | **14.963** | **15.452** | **702** |
 
-Distribución por denominación:
+## Orden de clases
 
-| ID | Denominación COP | Train | Valid | Test | Total |
+Este orden coincide con `data.yaml`, con los pesos incluidos y con `models/train_meta.json`. **No debe cambiarse.**
+
+| ID v2 | Denominación COP | Train | Val | Test | Total |
 |---:|---|---:|---:|---:|---:|
-| 0 | 1.000 | 137 | 41 | 27 | 205 |
-| 1 | 10.000 | 84 | 25 | 24 | 133 |
-| 2 | 100.000 | 35 | 5 | 7 | 47 |
-| 3 | 2.000 | 132 | 27 | 35 | 194 |
-| 4 | 20.000 | 163 | 30 | 35 | 228 |
-| 5 | 5.000 | 136 | 38 | 26 | 200 |
-| 6 | 50.000 | 122 | 34 | 24 | 180 |
-| **Total** | | **809** | **200** | **178** | **1.187** |
+| 0 | 100.000 | 1.647 | 361 | 409 | 2.417 |
+| 1 | 5.000 | 1.793 | 368 | 360 | 2.521 |
+| 2 | 50.000 | 2.086 | 444 | 540 | 3.070 |
+| 3 | 10.000 | 1.955 | 405 | 410 | 2.770 |
+| 4 | 2.000 | 1.534 | 398 | 306 | 2.238 |
+| 5 | 20.000 | 1.575 | 328 | 374 | 2.277 |
+| 6 | 1.000 | 123 | 12 | 24 | 159 |
+| **Total** | | **10.713** | **2.316** | **2.423** | **15.452** |
 
-El archivo `data.yaml` conserva el orden de clases anterior. No debe reordenarse sin convertir también todas las etiquetas.
+### Diferencia con la exportación Roboflow cruda
 
-### Compatibilidad con detección
+La exportación `billetes-y5vbu` tiene otro orden de clases. La correspondencia usada durante la fusión fue:
 
-La exportación mezcla dos representaciones YOLO:
+| ID Roboflow | Denominación | ID v2 |
+|---:|---|---:|
+| 0 | 1.000 | 6 |
+| 1 | 10.000 | 3 |
+| 2 | 100.000 | 0 |
+| 3 | 2.000 | 4 |
+| 4 | 20.000 | 5 |
+| 5 | 5.000 | 1 |
+| 6 | 50.000 | 2 |
 
-- `clase x_centro y_centro ancho alto` para cajas;
-- `clase x1 y1 x2 y2 x3 y3 ...` para polígonos.
+No uses el `data.yaml` crudo para evaluar los pesos sin hacer este remapeo: las predicciones quedarían asociadas a denominaciones incorrectas.
 
-Los archivos de etiquetas usan un formato u otro, pero ningún archivo combina ambos. Ultralytics 8.3 convierte los polígonos a cajas envolventes al cargar un dataset de **detección**, por lo que se conserva la exportación original sin reescribir las etiquetas. El validador comprueba coordenadas, clases y geometría, y rechaza archivos que mezclen ambos formatos porque esa situación no es segura para el cargador de Ultralytics.
+## Fuente Roboflow adicional
 
-El baseline usa `yolov8n.pt`, no `yolov8n-seg.pt`. Para entrenar segmentación sería necesario revisar o completar primero las 384 anotaciones que solo contienen cajas.
+La fuente pública usada para agregar la denominación de 1.000 COP y aumentar la resolución fue:
 
-## Integridad de la copia auditada
+- **Proyecto:** `billetes-y5vbu/billetes-7i64h`, versión 8.
+- **URL:** https://universe.roboflow.com/billetes-y5vbu/billetes-7i64h/dataset/8.
+- **Licencia declarada:** Public Domain.
+- **Contenido:** 936 imágenes, 1.187 objetos; 384 filas con caja y 803 con polígono.
+- **Particiones originales:** 643 train, 153 valid y 140 test.
 
-El ZIP original tenía 747.582.903 bytes y SHA-256:
+La copia cruda se conserva fuera del repositorio activo como respaldo de procedencia. No es necesaria para inferencia, evaluación o reentrenamiento con `billetes_det_v2`. El paquete procesado es la ruta de réplica soportada; reconstruir v2 desde cero requeriría además v1 y los scripts de fusión del proyecto de Optimización.
 
-```text
-4b6510d65e08de060216bfb5d119c6bbe60d160ee8e766ccc30eb91c825b09c0
-```
+## Versionado
 
-Se comparó su contenido completo con los 1.875 archivos extraídos: no hubo diferencias. Un ZIP descargado de nuevo puede tener otro hash por metadatos del contenedor; la validación de estructura, clases y anotaciones es la comprobación necesaria.
-
-## Datos apartados
-
-Los siguientes recursos no participan en el baseline y se retiraron de la carpeta activa sin borrarlos:
-
-- Datasets de monedas de India, Sri Lanka y Perú: no corresponden al dominio COP y no tenían metadatos suficientes de fuente o licencia.
-- *Original and counterfeit Colombian peso banknotes* de Mendeley: la descarga local está truncada. Aunque contiene datos recuperables, no se usará hasta obtener y validar una copia completa. Fuente original: https://doi.org/10.17632/tj8kvrbfz6.2.
-- ZIP duplicado de Roboflow: la extracción validada es suficiente para trabajar.
-
-`data/raw/`, `data/processed/` y `data/cache/` están ignorados por Git. Por tanto, un clon nuevo siempre debe descargar el dataset; este documento y los scripts sí quedan versionados.
+- Se versionan esta guía, `dataset-metadata.json` y `billetes_det_v2.stats.json`.
+- `data/raw/`, `data/processed/` y `data/cache/` están ignorados por Git.
+- Un clon nuevo siempre debe obtener el dataset por separado para evaluar o entrenar. Los pesos incluidos sí permiten inferencia inmediata después de instalar dependencias.

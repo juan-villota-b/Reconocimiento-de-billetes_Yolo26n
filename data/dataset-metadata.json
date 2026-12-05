@@ -1,0 +1,11 @@
+{
+  "title": "Billetes Colombianos Detection v2",
+  "id": "juandavid03/billetes-det-v2-payload",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0"
+    }
+  ],
+  "description": "Merged YOLO detection dataset for 7 Colombian banknote denominations (100000, 5000, 50000, 10000, 2000, 20000, 1000 COP). Union of the verified billetes_det_v1 detection dataset (14261 images, 6 classes, Roboflow v3i) and the billetes-y5vbu v8 dataset (936 high-resolution images, 7 classes, Public Domain). Polygons converted to axis-aligned boxes. The whitest quartile of the new dataset (234 images) was excluded; 702 new images were added. v1 splits preserved; new images split by capture-minute group 70/15/15. Total 14963 images and 15452 instances. The ZIP contents are at the archive root (data.yaml, images/, labels/).",
+  "resources": []
+}

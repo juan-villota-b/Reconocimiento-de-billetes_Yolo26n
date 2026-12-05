@@ -1,15 +1,28 @@
-# Modelo
+# Modelo incluido
 
-Esta carpeta está reservada para los artefactos finales de inferencia.
+El detector entrenado **YOLO26n v2** y todos los artefactos entregados en la carpeta de origen están copiados aquí:
 
-**Estado actual:** todavía no hay pesos entrenados en el proyecto. Por tanto, el repositorio permite preparar el dataset y reproducir el entrenamiento, pero todavía no ofrece inferencia con un modelo propio.
+| Archivo | Contenido |
+|---|---|
+| `billetes_yolo26n_best.pt` | Mejor checkpoint PyTorch |
+| `billetes_yolo26n.onnx` | Exportación ONNX para inferencia |
+| `metrics.json` | Métricas originales de validación y test |
+| `train_meta.json` | Dataset, hiperparámetros, entorno y hashes |
+| `args.yaml` | Configuración histórica del entrenamiento en Kaggle |
+| `model_card.md` | Clases, métricas, verificación y limitaciones |
 
-Cuando termine un entrenamiento validado:
+Los pesos suman 15,3 MB y sí se versionan con Git. Sus hashes se verificaron después de copiarlos; la fuente original no se modificó.
 
-1. Copiar el mejor checkpoint como `models/best.pt`.
-2. Documentar en `models/model_card.md` la versión de Ultralytics, el dataset, la semilla, los hiperparámetros, las métricas por clase y las limitaciones.
-3. Si se genera una exportación ONNX verificada, guardarla como `models/best.onnx`.
+## Uso
 
-Solo `best.pt`, `best.onnx`, `README.md` y `model_card.md` son elegibles para Git en esta carpeta. Los checkpoints intermedios y demás resultados permanecen en `runs/`, que está ignorado.
+Las instrucciones de inferencia están en el [`README.md`](../README.md) principal. La ficha técnica está en [`model_card.md`](model_card.md).
 
-> GitHub no acepta archivos individuales de más de 100 MiB. Si un artefacto supera ese límite, se debe publicar en GitHub Releases o mediante Git LFS y enlazar aquí; no se debe forzar dentro del historial de Git.
+`args.yaml` contiene rutas `/kaggle/...` como evidencia del entrenamiento original. **No es una configuración portable.** Para evaluar o reentrenar, `scripts/train.py --prepare-only` genera `data/cache/billetes_det_v2.local.yaml` con las rutas del PC actual.
+
+## Nuevas versiones
+
+- Los checkpoints intermedios y resultados permanecen en `runs/`, ignorado por Git.
+- No sobrescribir los artefactos de referencia sin conservar sus hashes y métricas.
+- Publicar una nueva versión solo después de validarla y actualizar la ficha del modelo.
+- `.gitignore` permite explícitamente los artefactos de esta versión, no cualquier archivo que aparezca en `models/`.
+- Si un archivo futuro supera 100 MiB, distribuirlo mediante GitHub Releases o Git LFS en lugar de forzarlo en el historial.

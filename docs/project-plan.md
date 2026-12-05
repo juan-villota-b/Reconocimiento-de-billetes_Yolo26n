@@ -6,7 +6,7 @@
 **Versión:** 1.0 (propuesta para validar con el profesor)  
 **Repositorio previsto:** `tam-billetes-agente` (monorepo: datos, entrenamiento, inferencia, agente, app)
 
-> **Nota de implementación (4 de diciembre de 2026):** el baseline organizado en este repositorio usa la exportación Roboflow `billetes-7i64h` v8: 936 imágenes, 7 clases y licencia Public Domain. Las referencias del plan a *Colombian Bills Detection* corresponden a otro dataset. La descarga local de Mendeley está incompleta y no participa en el baseline. La fuente activa y sus conteos verificados están en [`data/README.md`](../data/README.md).
+> **Nota de implementación (4 de diciembre de 2026):** el repositorio incluye el detector entrenado YOLO26n v2, copiado desde el proyecto de Optimización, con pesos PyTorch y ONNX. El modelo se entrenó con `billetes_det_v2`: 14.963 imágenes y 15.452 instancias obtenidas al fusionar v1 con 702 imágenes de la exportación Roboflow `billetes-7i64h` v8. Esta exportación de 936 imágenes es una fuente adicional, no el dataset completo del modelo. Las referencias del plan a YOLOv8n corresponden a la propuesta inicial; la ficha del artefacto incluido está en [`models/model_card.md`](../models/model_card.md) y los datos en [`data/README.md`](../data/README.md). La descarga local de Mendeley está incompleta y no participa en el modelo.
 
 ---
 

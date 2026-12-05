@@ -1,0 +1,30 @@
+{
+  "run": "billetes_yolo26n_e50",
+  "model": "yolo26n.pt",
+  "dataset": "billetes_det_v2",
+  "classes": [
+    "100000",
+    "5000",
+    "50000",
+    "10000",
+    "2000",
+    "20000",
+    "1000"
+  ],
+  "epochs": 50,
+  "imgsz": 640,
+  "batch": 32,
+  "seed": 42,
+  "device": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "ultralytics": "8.4.220",
+  "train_seconds": 4913.8,
+  "train_minutes": 81.9,
+  "params": 2536802,
+  "gflops": 6.0434432,
+  "best_pt_bytes": 5458245,
+  "best_pt_sha256": "7d580192c9db3578164c45bc240b483e4de118985b9daacb493d2c74da603112",
+  "onnx_bytes": 9869948,
+  "onnx_sha256": "52e3ca2e8f42f15d40d5359bdc42e7927f315f8baacaa4ffa58f832d0a94d171"
+}
